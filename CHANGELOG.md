@@ -4,6 +4,20 @@ All notable changes to Tabula are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.52.2] - 2026-12-02
+
+### Security
+- **Restoring a PostgreSQL dump can no longer run commands on your Mac.** A script or archive made to look like a dump could hide a psql command, such as one that runs a shell command, from Tabula's check. Tabula now puts psql in its restricted mode before the script, where psql itself refuses every such command, and the check reads quotes as psql does. This needs psql 17.6, 16.10, 15.14, 14.19, 13.22 or later; with an older psql Tabula says so and restores nothing.
+- **MySQL: a connection that asks for TLS is no longer made without it.** When TLS was set to Required or Verify certificate and the server's greeting didn't offer TLS, Tabula went on unencrypted, so someone between you and the server could remove the offer and read the login. The connection now fails with a message instead.
+- **Updates must be signed by the developer of the Tabula you are running.** Before installing a downloaded update, Tabula checked its checksum and that it was signed, by anyone. It now also checks that the signer is the same as the running app's.
+- **Compare Data: a row kept in the target stays commented out.** A key value with a line break in it could put the rest of the value outside the comment of the DELETE that Tabula writes commented out, as a statement the sync script would run. Every line is now commented, in schema compare scripts and migrations too.
+- **The assistant's read-only check reads PostgreSQL's dollar quotes as the server does.** A tag with characters outside ASCII (`$→$`) was not taken for a quote, which could hide a function call from the check on a PostgreSQL connection. Statements with a `$` the server's versions read differently are refused.
+- **Open in Query Tab on an answer's card asks before it changes data.** The statement of a chart, grid or card, which the assistant wrote, ran in the new tab without the review that Run gives: the question before statements that change data on Production, and before dangerous ones elsewhere.
+- **Passwords in statements are masked in the query history.** `ALTER ROLE … PASSWORD '…'` and the like were saved as written in the workspace's file; they are now masked there as they are in the log.
+- **PostgreSQL: values with a backslash are written as `E'…'`.** In statements Tabula writes (edits, filters, sync scripts), such a value could end its string early on a server with `standard_conforming_strings` off.
+- **Links in the assistant's answers open only web pages and mail.** Other links (`file:`, `smb:`, another app's) show as text.
+- **Copy URL with Password marks the clipboard as concealed,** so clipboard managers that follow the convention don't keep it in their history.
+
 ## [0.52.1] - 2026-11-25
 
 ### Fixed
