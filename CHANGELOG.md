@@ -4,6 +4,18 @@ All notable changes to Tabula are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.52.3] - 2026-12-02
+
+### Security
+- **SSH tunnels: the forward is used only when its listener is ssh's own.** Tabula picks a free local port for the tunnel and ssh opens it a moment later; another program on the Mac that took the port in between would have been sent the database login. Tabula now checks that the socket listening on the port belongs to the ssh it started, and tries another port otherwise.
+- **A server can't stop Tabula with a malformed answer.** SQL Server values of a length or scale their type doesn't have, a packet size outside 512–32767, a `sql_variant` shorter than its own header, a MySQL greeting with a too short auth length or a length that doesn't fit, a Redis server reporting billions of databases and a damaged PostgreSQL `numeric` each stopped the app; they are now shown as bytes or refused with a message.
+- **TLS 1.2 is the oldest version Tabula connects with,** on every database. TLS 1.0 and 1.1 were accepted before.
+- **An agent's long query is shown whole before you allow it.** On a Production connection, the question about a query from an AI agent showed its first 1,500 characters; a longer one now comes in a box that scrolls to its end.
+- **An API key isn't sent over plain http across the internet.** With a key set, the assistant's address must be https, or a server on this Mac or the local network.
+- **SQLite files are opened without trust in their schema** (`trusted_schema` off), so a file's views and triggers can't call functions that act outside the database. SQLite's own full-text and R-tree tables work as before.
+- **The assistant's read-only check:** on SQL Server only `SELECT` and `WITH` statements run (a statement starting with another word calls the procedure of that name), and PostgreSQL's functions that consume or change replication slots are refused.
+- **MySQL restore refuses `USE` and `CREATE DATABASE` inside a versioned comment** (`/*!50000 USE other */`), which MySQL runs.
+
 ## [0.52.2] - 2026-12-02
 
 ### Security
